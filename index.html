@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+
+<html class="light" lang="es"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Sierra Morena | Analítica de Clientes</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "surface-bright": "#fbfbe2",
+              "primary-fixed-dim": "#a1d494",
+              "surface-container-low": "#f5f5dc",
+              "surface-dim": "#dbdcc3",
+              "on-tertiary": "#ffffff",
+              "surface-variant": "#e4e4cc",
+              "on-secondary-container": "#795c57",
+              "inverse-surface": "#303221",
+              "primary-container": "#2d5a27",
+              "surface": "#fbfbe2",
+              "on-background": "#1b1d0e",
+              "secondary-fixed": "#ffdad4",
+              "surface-container": "#efefd7",
+              "outline": "#72796e",
+              "inverse-on-surface": "#f2f2d9",
+              "surface-container-highest": "#e4e4cc",
+              "on-primary-fixed-variant": "#23501e",
+              "tertiary": "#735c00",
+              "on-error": "#ffffff",
+              "on-tertiary-container": "#4f3d00",
+              "on-secondary": "#ffffff",
+              "on-tertiary-fixed-variant": "#574500",
+              "tertiary-container": "#cca730",
+              "tertiary-fixed-dim": "#e9c349",
+              "surface-tint": "#3b6934",
+              "inverse-primary": "#a1d494",
+              "surface-container-lowest": "#ffffff",
+              "on-tertiary-fixed": "#241a00",
+              "on-error-container": "#93000a",
+              "error": "#ba1a1a",
+              "on-secondary-fixed": "#2b1613",
+              "background": "#fbfbe2",
+              "outline-variant": "#c2c9bb",
+              "primary-fixed": "#bcf0ae",
+              "secondary-container": "#fed7d0",
+              "on-secondary-fixed-variant": "#5b403c",
+              "on-surface-variant": "#42493e",
+              "error-container": "#ffdad6",
+              "surface-container-high": "#eaead1",
+              "secondary-fixed-dim": "#e3beb8",
+              "on-primary-container": "#9dd090",
+              "on-primary": "#ffffff",
+              "tertiary-fixed": "#ffe088",
+              "on-primary-fixed": "#002201",
+              "on-surface": "#1b1d0e",
+              "secondary": "#745853",
+              "primary": "#154212"
+            },
+            fontFamily: {
+              "headline": ["Manrope", "sans-serif"],
+              "body": ["Manrope", "sans-serif"],
+              "label": ["Manrope", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "0.5rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>.material-symbols-outlined {
+    font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24
+    }
+.glass-card {
+    background: rgba(251, 251, 226, 0.7);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid rgba(212, 175, 55, 0.1)
+    }
+.chart-interactive {
+    transition: transform 0.3s ease, z-index 0.3s ease, box-shadow 0.3s ease
+    }
+.chart-interactive:hover {
+    transform: scale(1.01);
+    z-index: 10;
+    box-shadow: 0 20px 25px -5px rgba(21, 66, 18, 0.1)
+    }
+body {
+    background-color: #fbfbe2;
+    position: relative;
+    min-height: 100vh
+    }
+/* Background watermark with very low opacity */
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-image: url(https://lh3.googleusercontent.com/aida/ADBb0ujrC1XrutuuScAdTY43h5HNwrddSMfyWmYXeUV7u8VNyn7VmXCaRvYjo8eGrTFcbZP1szA9DsvK3RlUgMzLFUV_Jkf_lCxFGAHJFbYbU1QSEgA6A9kf71RdHvR_fLfw0Y4dZUQvPrGPtOGzlvqLBMFKKEhP0cUOILqnFqVDBIcY3U83gpoKoQz5XnNex3fd-2FjqVsYLTxFDh4dQANWBE4HAZw14B9jakGz8o4kvYhQywGE0iC4yjvWYXmtg0YpSOpAncV3RIjykw);
+    background-repeat: repeat;
+    background-attachment: fixed;
+    background-size: 300px;
+    opacity: 0.07;
+    z-index: -1;
+    pointer-events: none
+    }</style>
+</head>
+<body class="font-body text-on-background selection:bg-tertiary-container selection:text-on-tertiary-container">
+<aside class="fixed left-0 h-full w-64 bg-stone-50 dark:bg-zinc-950 flex flex-col py-6 px-4 gap-y-2 z-40 border-r border-outline-variant/30">
+<div class="mb-8 px-2 flex flex-col items-center">
+<img alt="Sierra Morena Logo" class="w-32 h-auto mb-6 object-contain rounded-xl shadow-sm" src="https://lh3.googleusercontent.com/aida/ADBb0ugf6qQAkR3uJd6oUZJJlaxAgvvpKxYHCb9hz246JtCfgK3XlfF8oC5caHgB9xTvxHABvXPlHzTuyJPE3AgPUsimO2mE9_haSnkS0ZoBCpqzWmrL1D5nrKE3MZxJvnN9QyT9u5cnLDCRDNGkQykDDjSr4S3rVD7J3WffaRAi9fk6LOx0YGhJDu3w2yx1lVUT7CTbLf3N6gAW1QaC7_xtvyW-qbQ0NHvvWJETsudSxNojot_io4KcGDiVUqYXU2ruTZSBS5_-bAzWbA"/>
+<div class="text-center">
+<h1 class="text-xl font-black text-emerald-900 dark:text-emerald-400 font-headline">Cafe Sierra Morena</h1>
+<p class="text-[10px] font-medium text-stone-500 uppercase tracking-widest mt-1">Gestión de Finca Moderna</p>
+</div>
+</div>
+<nav class="space-y-1">
+<a class="flex items-center gap-3 px-4 py-3 bg-emerald-100/50 dark:bg-emerald-900/30 text-emerald-900 dark:text-emerald-300 rounded-xl font-medium text-sm transition-transform duration-300 hover:translate-x-1" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span> Vista General</a>
+<a class="flex items-center gap-3 px-4 py-3 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl font-medium text-sm transition-transform duration-300 hover:translate-x-1" href="#"><span class="material-symbols-outlined text-[20px]">psychology</span> Análisis de Cosecha</a>
+<a class="flex items-center gap-3 px-4 py-3 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl font-medium text-sm transition-transform duration-300 hover:translate-x-1" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span> Inventario</a>
+<a class="flex items-center gap-3 px-4 py-3 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl font-medium text-sm transition-transform duration-300 hover:translate-x-1" href="#"><span class="material-symbols-outlined text-[20px]">local_shipping</span> Logística</a>
+<a class="flex items-center gap-3 px-4 py-3 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl font-medium text-sm transition-transform duration-300 hover:translate-x-1" href="#"><span class="material-symbols-outlined text-[20px]">eco</span> Sostenibilidad</a>
+</nav>
+<div class="mt-auto space-y-1">
+<button class="w-full border border-primary/20 text-primary py-3 px-4 rounded-lg font-bold text-sm mb-6 hover:bg-primary/5 transition-colors">Nuevo Reporte de Lote</button>
+<a class="flex items-center gap-3 px-4 py-2 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl font-medium text-sm" href="#"><span class="material-symbols-outlined text-[20px]">help</span> Soporte</a>
+<a class="flex items-center gap-3 px-4 py-2 text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-zinc-900 rounded-xl font-medium text-sm" href="#"><span class="material-symbols-outlined text-[20px]">person</span> Cuenta</a>
+</div>
+</aside>
+<main class="ml-64 min-h-screen relative">
+<header class="sticky top-0 w-full h-16 bg-stone-50/80 dark:bg-zinc-900/80 backdrop-blur-xl flex justify-between items-center px-8 z-30 shadow-sm dark:shadow-none">
+<div class="flex items-center gap-4">
+<span class="text-emerald-900 dark:text-emerald-500 font-headline font-bold text-sm">Panel de Clientes</span>
+</div>
+<div class="absolute left-1/2 -translate-x-1/2">
+<h2 class="text-2xl font-bold text-emerald-900 dark:text-emerald-400 italic font-headline tracking-tight">Sierra Morena</h2>
+</div>
+<div class="flex items-center gap-6">
+<span class="material-symbols-outlined text-stone-500 cursor-pointer hover:text-emerald-700 transition-colors">notifications</span>
+<span class="material-symbols-outlined text-stone-500 cursor-pointer hover:text-emerald-700 transition-colors">settings</span>
+<div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center border border-emerald-200">
+<span class="material-symbols-outlined text-emerald-900 text-sm">person</span>
+</div>
+</div>
+</header>
+<div class="p-8 max-w-7xl mx-auto space-y-10">
+<section class="mb-12">
+<h3 class="text-4xl font-headline font-extrabold text-primary tracking-tight mb-2">Analisis de Datos</h3>
+<p class="text-secondary font-medium opacity-80">Bienvenido de nuevo. Resumen detallado de la base de clientes y métricas de consumo.</p>
+</section>
+<section class="grid grid-cols-1 md:grid-cols-3 gap-8">
+<div class="glass-card p-8 rounded-lg shadow-sm border-b-4 border-emerald-800">
+<div class="flex items-center justify-between mb-4">
+<span class="material-symbols-outlined text-primary p-2 bg-primary-fixed rounded-lg">group</span>
+<span class="text-xs font-bold text-tertiary uppercase tracking-widest">CLIENTES TOTALES</span>
+</div>
+<p class="text-sm font-label text-secondary-fixed-variant mb-1">Base de Datos</p>
+<h4 class="text-3xl font-headline font-bold text-on-background" id="kpi-total-clients">0</h4>
+<div class="mt-4 flex items-center text-xs font-bold text-primary">
+<span class="material-symbols-outlined text-sm mr-1">trending_up</span> Actualizado hoy
+                    </div>
+</div>
+<div class="glass-card p-8 rounded-lg shadow-sm border-b-4 border-secondary">
+<div class="flex items-center justify-between mb-4">
+<span class="material-symbols-outlined text-secondary p-2 bg-secondary-container rounded-lg">payments</span>
+<span class="text-xs font-bold text-tertiary uppercase tracking-widest">VALOR ECONÓMICO</span>
+</div>
+<p class="text-sm font-label text-secondary-fixed-variant mb-1">Ticket Promedio Global</p>
+<h4 class="text-3xl font-headline font-bold text-on-background" id="kpi-avg-ticket">$0.00</h4>
+<div class="mt-4 flex items-center text-xs font-bold text-secondary">
+<span class="material-symbols-outlined text-sm mr-1">history</span> Consistencia estable
+                    </div>
+</div>
+<div class="glass-card p-8 rounded-lg shadow-sm border-b-4 border-tertiary">
+<div class="flex items-center justify-between mb-4">
+<span class="material-symbols-outlined text-tertiary p-2 bg-tertiary-fixed rounded-lg">star</span>
+<span class="text-xs font-bold text-tertiary uppercase tracking-widest">RELEVANCIA</span>
+</div>
+<p class="text-sm font-label text-secondary-fixed-variant mb-1">Mejor Mes Estimado</p>
+<h4 class="text-3xl font-headline font-bold text-on-background" id="kpi-peak-month">Marzo</h4>
+<div class="mt-4 flex items-center text-xs font-bold text-tertiary">PICO DE RENDIMIENTO</div>
+</div>
+</section>
+<section class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+<div class="glass-card p-8 rounded-lg chart-interactive col-span-1">
+<div class="flex items-center justify-between mb-6">
+<div>
+<h5 class="text-lg font-headline font-bold text-primary">Clientes en Riesgo</h5>
+<p class="text-xs text-secondary-fixed-variant">Recencia &gt; 30 días</p>
+</div>
+<span class="material-symbols-outlined text-error">warning</span>
+</div>
+<div class="h-64">
+<canvas id="riskChart"></canvas>
+</div>
+</div>
+<div class="glass-card p-8 rounded-lg chart-interactive col-span-1">
+<div class="flex items-center justify-between mb-6">
+<div>
+<h5 class="text-lg font-headline font-bold text-primary">Punto Ideal de Recompra</h5>
+<p class="text-xs text-secondary-fixed-variant">Recencia &lt; 15 días &amp; Frecuencia &gt; 2</p>
+</div>
+<span class="material-symbols-outlined text-tertiary">target</span>
+</div>
+<div class="h-64">
+<canvas id="idealChart"></canvas>
+</div>
+</div>
+<div class="glass-card p-8 rounded-lg chart-interactive lg:col-span-2">
+<div class="flex items-center justify-between mb-6">
+<div>
+<h5 class="text-lg font-headline font-bold text-primary">Análisis de Producto (Tipo)</h5>
+<p class="text-xs text-secondary-fixed-variant">Comparativa de Ticket Promedio: Molido vs En Grano — por cliente</p>
+</div>
+</div>
+<div class="h-80">
+<canvas id="productChart"></canvas>
+</div>
+</div>
+</section>
+<section class="glass-card rounded-lg overflow-hidden shadow-sm">
+<div class="p-6 border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
+<h5 class="font-headline font-bold text-primary">Detalle de Clientes Recientes</h5>
+<button class="text-xs font-bold text-secondary uppercase tracking-widest hover:text-primary transition-colors">Exportar CSV</button>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left text-sm">
+<thead class="bg-surface-container text-secondary font-label uppercase text-[10px] tracking-widest">
+<tr>
+<th class="px-6 py-4">NOMBRE</th>
+<th class="px-6 py-4">CIUDAD</th>
+<th class="px-6 py-4 text-center">FRECUENCIA</th>
+<th class="px-6 py-4 text-center">RECENCIA (DÍAS)</th>
+<th class="px-6 py-4">PRESENTACIÓN</th>
+<th class="px-6 py-4">TICKET PROM.</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant" id="clients-table-body">
+<!-- Dynamic Injection -->
+</tbody>
+</table>
+</div>
+</section>
+</div>
+</main>
+<script>
+        Chart.defaults.font.family = 'Manrope';
+        Chart.defaults.color = '#745853';
+
+        // ─── DATOS REALES DEL CSV Clientes.csv ───────────────────────────────
+        const clientesData = [
+          { ID:"1",  Nombre:"Ana Rodriguez",      Edad:32, Ciudad:"Cali",    Email:"ana.rodriguez@gmail.com",      Telefono:"3840917793", Frecuencia:1, UltimaCompra:"20/01/2026", Recencia:60, Canal:"Venta directa", Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:49667 },
+          { ID:"2",  Nombre:"Andres Ruiz",         Edad:35, Ciudad:"Pereira", Email:"andres.ruiz@gmail.com",        Telefono:"3685160528", Frecuencia:1, UltimaCompra:"19/03/2026", Recencia:2,  Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Media Libra",   Unidades:1, ValorMonetario:25000,  TicketPromedio:25000 },
+          { ID:"3",  Nombre:"Carlos Perez",        Edad:30, Ciudad:"Pereira", Email:"carlos.perez@gmail.com",       Telefono:"3160580047", Frecuencia:1, UltimaCompra:"18/03/2026", Recencia:3,  Canal:"WhatsApp",      Tipo:"Grano",  Presentacion:"Libra",        Unidades:2, ValorMonetario:80000,  TicketPromedio:80000 },
+          { ID:"4",  Nombre:"Sofia Herrera",       Edad:28, Ciudad:"Pereira", Email:"sofia.herrera@gmail.com",      Telefono:"3782369008", Frecuencia:2, UltimaCompra:"11/03/2026", Recencia:10, Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Media Libra",   Unidades:1, ValorMonetario:25000,  TicketPromedio:25000 },
+          { ID:"5",  Nombre:"Carolina Jimenez",    Edad:40, Ciudad:"Pereira", Email:"carolina.jimenez@gmail.com",   Telefono:"3479141051", Frecuencia:1, UltimaCompra:"10/02/2026", Recencia:39, Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"6",  Nombre:"Juan Martinez",       Edad:44, Ciudad:"Cali",    Email:"juan.martinez@gmail.com",      Telefono:"3145297185", Frecuencia:2, UltimaCompra:"13/03/2026", Recencia:8,  Canal:"Venta directa", Tipo:"Grano",  Presentacion:"Media Libra",   Unidades:1, ValorMonetario:25000,  TicketPromedio:25000 },
+          { ID:"7",  Nombre:"Carlos Restrepo",     Edad:30, Ciudad:"Cali",    Email:"carlos.restrepo@gmail.com",    Telefono:"3795758471", Frecuencia:2, UltimaCompra:"01/03/2026", Recencia:20, Canal:"Venta directa", Tipo:"Molido", Presentacion:"Media Libra",   Unidades:2, ValorMonetario:50000,  TicketPromedio:50000 },
+          { ID:"8",  Nombre:"Laura Gomez",         Edad:29, Ciudad:"Cali",    Email:"laura.gomez@gmail.com",        Telefono:"3412241340", Frecuencia:2, UltimaCompra:"18/03/2026", Recencia:3,  Canal:"Venta directa", Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"9",  Nombre:"Diego Lopez",         Edad:32, Ciudad:"Cali",    Email:"diego.lopez@gmail.com",        Telefono:"3209743511", Frecuencia:3, UltimaCompra:"24/01/2026", Recencia:56, Canal:"Venta directa", Tipo:"Molido", Presentacion:"Libra",        Unidades:3, ValorMonetario:120000, TicketPromedio:120000},
+          { ID:"10", Nombre:"Camila Cifuentes",    Edad:41, Ciudad:"Pereira", Email:"camila.cifuentes@gmail.com",   Telefono:"3703799118", Frecuencia:3, UltimaCompra:"14/01/2026", Recencia:66, Canal:"Venta directa", Tipo:"Molido", Presentacion:"Media Libra",   Unidades:1, ValorMonetario:25000,  TicketPromedio:25000 },
+          { ID:"11", Nombre:"Camila Torres",       Edad:25, Ciudad:"Pereira", Email:"camila.torres@gmail.com",      Telefono:"3105354767", Frecuencia:3, UltimaCompra:"19/03/2026", Recencia:2,  Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Libra",        Unidades:3, ValorMonetario:120000, TicketPromedio:120000},
+          { ID:"12", Nombre:"Andrea Castrillon",   Edad:27, Ciudad:"Pereira", Email:"andrea.castrillon@gmail.com",  Telefono:"3910317436", Frecuencia:1, UltimaCompra:"20/01/2026", Recencia:60, Canal:"Venta directa", Tipo:"Grano",  Presentacion:"Libra",        Unidades:3, ValorMonetario:120000, TicketPromedio:120000},
+          { ID:"13", Nombre:"Ricardo Jaramillo",   Edad:42, Ciudad:"Pereira", Email:"ricardo.jaramillo@gmail.com",  Telefono:"3472384880", Frecuencia:2, UltimaCompra:"17/02/2026", Recencia:32, Canal:"WhatsApp",      Tipo:"Grano",  Presentacion:"Media Libra",   Unidades:2, ValorMonetario:50000,  TicketPromedio:50000 },
+          { ID:"14", Nombre:"Julian Gonzalez",     Edad:43, Ciudad:"Cali",    Email:"julian.gonzalez@gmail.com",    Telefono:"3731433217", Frecuencia:2, UltimaCompra:"14/03/2026", Recencia:7,  Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"15", Nombre:"Fernanda Arbelaez",   Edad:37, Ciudad:"Pereira", Email:"fernanda.arbelaez@gmail.com",  Telefono:"3184046422", Frecuencia:3, UltimaCompra:"26/02/2026", Recencia:23, Canal:"Venta directa", Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"16", Nombre:"Victoria Zapata",     Edad:32, Ciudad:"Cali",    Email:"victoria.zapata@gmail.com",    Telefono:"3245375330", Frecuencia:1, UltimaCompra:"12/03/2026", Recencia:9,  Canal:"WhatsApp",      Tipo:"Grano",  Presentacion:"Media Libra",   Unidades:1, ValorMonetario:25000,  TicketPromedio:25000 },
+          { ID:"17", Nombre:"David Rodriguez",     Edad:31, Ciudad:"Cali",    Email:"david.rodriguez@gmail.com",    Telefono:"3423120365", Frecuencia:2, UltimaCompra:"27/01/2026", Recencia:53, Canal:"WhatsApp",      Tipo:"Grano",  Presentacion:"Media Libra",   Unidades:1, ValorMonetario:25000,  TicketPromedio:25000 },
+          { ID:"18", Nombre:"Juliana Acevedo",     Edad:30, Ciudad:"Pereira", Email:"juliana.acevedo@gmail.com",    Telefono:"3282970336", Frecuencia:1, UltimaCompra:"13/03/2026", Recencia:8,  Canal:"Venta directa", Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"19", Nombre:"Sofia Chaparro",      Edad:28, Ciudad:"Pereira", Email:"sofia.chaparro@gmail.com",     Telefono:"3793293287", Frecuencia:1, UltimaCompra:"19/01/2026", Recencia:61, Canal:"Venta directa", Tipo:"Molido", Presentacion:"Media Libra",   Unidades:2, ValorMonetario:50000,  TicketPromedio:50000 },
+          { ID:"20", Nombre:"Felipe Vargas",       Edad:27, Ciudad:"Cali",    Email:"felipe.vargas@gmail.com",      Telefono:"3724093992", Frecuencia:1, UltimaCompra:"17/02/2026", Recencia:32, Canal:"WhatsApp",      Tipo:"Grano",  Presentacion:"Media Libra",   Unidades:1, ValorMonetario:25000,  TicketPromedio:25000 },
+          { ID:"21", Nombre:"Valentina Castro",    Edad:28, Ciudad:"Cali",    Email:"valentina.castro@gmail.com",   Telefono:"3599586424", Frecuencia:3, UltimaCompra:"10/01/2026", Recencia:70, Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"22", Nombre:"Camilo Maldonado",    Edad:30, Ciudad:"Pereira", Email:"camilo.maldonado@gmail.com",   Telefono:"3741244469", Frecuencia:3, UltimaCompra:"12/03/2026", Recencia:9,  Canal:"Venta directa", Tipo:"Molido", Presentacion:"Media Libra",   Unidades:1, ValorMonetario:25000,  TicketPromedio:25000 },
+          { ID:"23", Nombre:"Juan Gomez",          Edad:32, Ciudad:"Cali",    Email:"juan.gomez@gmail.com",         Telefono:"3968479185", Frecuencia:3, UltimaCompra:"01/03/2026", Recencia:20, Canal:"WhatsApp",      Tipo:"Grano",  Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"24", Nombre:"Santiago Echeverry",  Edad:31, Ciudad:"Cali",    Email:"santiago.echeverry@gmail.com", Telefono:"3793100525", Frecuencia:1, UltimaCompra:"25/01/2026", Recencia:55, Canal:"Venta directa", Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"25", Nombre:"Carlos Bolanos",      Edad:26, Ciudad:"Pereira", Email:"carlos.bolanos@gmail.com",     Telefono:"3693174420", Frecuencia:2, UltimaCompra:"18/01/2026", Recencia:62, Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"26", Nombre:"Alejandra Vargas",    Edad:28, Ciudad:"Cali",    Email:"alejandra.vargas@gmail.com",   Telefono:"3378401646", Frecuencia:3, UltimaCompra:"11/03/2026", Recencia:10, Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Libra",        Unidades:1, ValorMonetario:40000,  TicketPromedio:40000 },
+          { ID:"27", Nombre:"Melany Restrepo",     Edad:34, Ciudad:"Pereira", Email:"melany.restrepo@gmail.com",    Telefono:"3802008694", Frecuencia:2, UltimaCompra:"17/02/2026", Recencia:32, Canal:"Venta directa", Tipo:"Molido", Presentacion:"Media Libra",   Unidades:2, ValorMonetario:50000,  TicketPromedio:50000 },
+          { ID:"28", Nombre:"Clemencia Bermudez",  Edad:37, Ciudad:"Pereira", Email:"clemencia.bermudez@gmail.com", Telefono:"3754302434", Frecuencia:3, UltimaCompra:"12/02/2026", Recencia:37, Canal:"Venta directa", Tipo:"Grano",  Presentacion:"Libra",        Unidades:2, ValorMonetario:80000,  TicketPromedio:80000 },
+          { ID:"29", Nombre:"Cesar Rios",          Edad:40, Ciudad:"Cali",    Email:"cesar.rios@gmail.com",         Telefono:"3217136837", Frecuencia:2, UltimaCompra:"26/02/2026", Recencia:23, Canal:"WhatsApp",      Tipo:"Molido", Presentacion:"Libra",        Unidades:2, ValorMonetario:80000,  TicketPromedio:80000 },
+          { ID:"30", Nombre:"Thomas Villada",      Edad:25, Ciudad:"Cali",    Email:"thomas.villada@gmail.com",     Telefono:"3878684659", Frecuencia:1, UltimaCompra:"19/02/2026", Recencia:30, Canal:"Venta directa", Tipo:"Grano",  Presentacion:"Media Libra",   Unidades:2, ValorMonetario:50000,  TicketPromedio:50000 },
+        ];
+
+        let charts = { risk: null, ideal: null, product: null };
+
+        function initCharts() {
+            const riskCtx = document.getElementById('riskChart').getContext('2d');
+            charts.risk = new Chart(riskCtx, {
+                type: 'bar',
+                data: { labels: [], datasets: [{ label: 'Recencia (Días)', data: [], backgroundColor: '#ba1a1a', borderRadius: 4 }] },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.raw} días sin comprar`
+                            }
+                        }
+                    },
+                    scales: { y: { beginAtZero: true, grid: { display: false }, title: { display: true, text: 'Días', font: { size: 11 } } }, x: { grid: { display: false } } }
+                }
+            });
+
+            const idealCtx = document.getElementById('idealChart').getContext('2d');
+            charts.ideal = new Chart(idealCtx, {
+                type: 'scatter',
+                data: { datasets: [{ label: 'Clientes Ideales', data: [], backgroundColor: '#D4AF37', pointRadius: 8, hoverRadius: 10 }] },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => `${ctx.raw.nombre} — Recencia: ${ctx.raw.x}d, Frecuencia: ${ctx.raw.y}`
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { title: { display: true, text: 'Recencia (Días)', font: { weight: 'bold' } }, min: 0, max: 16 },
+                        y: { title: { display: true, text: 'Frecuencia', font: { weight: 'bold' } }, min: 0, ticks: { stepSize: 1 } }
+                    }
+                }
+            });
+
+            const productCtx = document.getElementById('productChart').getContext('2d');
+            charts.product = new Chart(productCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [
+                        { label: 'Molido ($)', data: [], backgroundColor: '#154212', borderRadius: 6 },
+                        { label: 'En Grano ($)', data: [], backgroundColor: '#735c00', borderRadius: 6 }
+                    ]
+                },
+                options: {
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: true, position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => ` ${ctx.dataset.label}: $${ctx.raw.toLocaleString('es-CO')}`
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: { display: true, text: 'Ticket Promedio ($)', font: { size: 11 } },
+                            ticks: { callback: (v) => '$' + v.toLocaleString('es-CO') }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+        }
+
+        function updateDashboard(data) {
+            // ── 1. KPIs ──────────────────────────────────────────────────────
+            document.getElementById('kpi-total-clients').textContent = data.length.toLocaleString();
+            const totalTicket = data.reduce((sum, c) => sum + (c.TicketPromedio || 0), 0);
+            const avgTicket = data.length > 0 ? Math.round(totalTicket / data.length) : 0;
+            document.getElementById('kpi-avg-ticket').textContent = '$' + avgTicket.toLocaleString('es-CO');
+
+            // ── 2. Tabla (todos los clientes) ────────────────────────────────
+            const tbody = document.getElementById('clients-table-body');
+            tbody.innerHTML = '';
+            data.forEach(client => {
+                const recencia = client.Recencia;
+                let badgeClass = 'bg-secondary-container text-on-secondary-container';
+                let recBadge = '';
+                if (recencia > 30) {
+                    recBadge = `<span class="ml-2 px-1 py-0.5 bg-red-100 text-red-700 rounded text-[9px] font-bold">RIESGO</span>`;
+                } else if (recencia < 15 && client.Frecuencia > 2) {
+                    recBadge = `<span class="ml-2 px-1 py-0.5 bg-green-100 text-green-700 rounded text-[9px] font-bold">IDEAL</span>`;
+                }
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-white/40 transition-colors';
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-bold text-on-background">${client.Nombre}</td>
+                    <td class="px-6 py-4 text-stone-600">${client.Ciudad}</td>
+                    <td class="px-6 py-4 text-center font-medium">${client.Frecuencia}</td>
+                    <td class="px-6 py-4 text-center">${recencia}${recBadge}</td>
+                    <td class="px-6 py-4"><span class="px-2 py-1 ${badgeClass} rounded text-[10px] font-bold">${client.Presentacion}</span></td>
+                    <td class="px-6 py-4 font-bold text-primary">$${(client.TicketPromedio || 0).toLocaleString('es-CO')}</td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // ── 3. Gráfico 1: Clientes en Riesgo (Recencia > 30) ─────────────
+            const riskData = data.filter(c => c.Recencia > 30).sort((a, b) => b.Recencia - a.Recencia);
+            charts.risk.data.labels = riskData.map(c => c.Nombre.split(' ')[0] + ' ' + c.Nombre.split(' ')[1][0] + '.');
+            charts.risk.data.datasets[0].data = riskData.map(c => c.Recencia);
+            charts.risk.update();
+
+            // ── 4. Gráfico 2: Punto Ideal de Recompra (Recencia < 15 & Frec > 2) ──
+            const idealPoints = data
+                .filter(c => c.Recencia < 15 && c.Frecuencia > 2)
+                .map(c => ({ x: c.Recencia, y: c.Frecuencia, nombre: c.Nombre.split(' ')[0] }));
+            charts.ideal.data.datasets[0].data = idealPoints;
+            charts.ideal.update();
+
+            // ── 5. Gráfico 3: Ticket promedio por cliente — Molido vs Grano ──
+            // Construir lista unificada de clientes con ambos tipos
+            // Agrupar ticket promedio por cliente y tipo
+            const clientNames = [...new Set(data.map(c => c.Nombre.split(' ')[0] + ' ' + c.Nombre.split(' ')[1][0] + '.'))];
+            const molidoByClient = {};
+            const granoByClient = {};
+            data.forEach(c => {
+                const key = c.Nombre.split(' ')[0] + ' ' + c.Nombre.split(' ')[1][0] + '.';
+                if (c.Tipo === 'Molido') molidoByClient[key] = c.TicketPromedio || 0;
+                else if (c.Tipo === 'Grano') granoByClient[key] = c.TicketPromedio || 0;
+            });
+            const allNames = [...new Set([...Object.keys(molidoByClient), ...Object.keys(granoByClient)])].sort();
+            charts.product.data.labels = allNames;
+            charts.product.data.datasets[0].data = allNames.map(n => molidoByClient[n] || 0);
+            charts.product.data.datasets[1].data = allNames.map(n => granoByClient[n] || 0);
+            charts.product.update();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initCharts();
+            updateDashboard(clientesData);
+        });
+    </script>
+</body></html>
